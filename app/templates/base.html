@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>{% block title %}EduGrade{% endblock %} · Educational Technologies</title>
+  <link rel="stylesheet" href="{{ url_for('static', path='/styles.css') }}">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="/" aria-label="EduGrade home">
+      <span class="brand-mark" aria-hidden="true">E</span>
+      <span>Edu<span class="brand-accent">Grade</span><small>ACADEMIC EVALUATION</small></span>
+    </a>
+    <nav class="main-nav" aria-label="Main navigation">
+      <a href="/" class="{% if request.url.path == '/' %}active{% endif %}">Overview</a>
+      <a href="/grade" class="{% if request.url.path == '/grade' %}active{% endif %}">New evaluation</a>
+      <a href="/rubric" class="{% if request.url.path.startswith('/rubric') %}active{% endif %}">Rubrics</a>
+    </nav>
+    <div class="topbar-note"><span class="status-dot"></span> Educational Technologies</div>
+  </header>
+  <main class="page-shell">
+    {% block content %}{% endblock %}
+  </main>
+  <footer class="footer">
+    <span>EduGrade <span aria-hidden="true">·</span> Academic assessment demo</span>
+    <span>Structured feedback, made clear.</span>
+  </footer>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+{% block title %}New evaluation{% endblock %}
+{% block content %}
+<section class="form-intro">
+  <a class="back-link" href="/">← Back to overview</a>
+  <span class="eyebrow">STEP 1 OF 2 · SUBMISSION DETAILS</span>
+  <h1>Enter the work to assess</h1>
+  <p>Save the submission details and choose a matching rubric. You will review them again before grading.</p>
+</section>
+
+{% if error %}<div class="alert" role="alert"><span>!</span><div>{{ error }}</div></div>{% endif %}
+
+<form class="intake-form" action="/grade/continue" method="post">
+  <input type="hidden" name="csrf" value="{{ csrf }}">
+  {% for key, value in draft.items() %}
+  {% if key == "conclusion" or key.startswith("score_") or key.startswith("teacher_comment_") %}
+  <input type="hidden" name="{{ key }}" value="{{ value }}">
+  {% endif %}
+  {% endfor %}
+  <div class="intake-layout">
+    <div class="intake-main">
+      <section class="form-section">
+        <div class="section-kicker"><span class="section-index">01</span><div><h2>Student details</h2><p>Fields marked <span class="required">*</span> are required.</p></div></div>
+        <div class="fields-grid">
+          <label class="field"><span>First name <b class="required">*</b></span><input name="first_name" autocomplete="given-name" required value="{{ draft.get('first_name', '') }}" placeholder="e.g. Alex"></label>
+          <label class="field"><span>Last name <b class="required">*</b></span><input name="last_name" autocomplete="family-name" required value="{{ draft.get('last_name', '') }}" placeholder="e.g. Müller"></label>
+          <label class="field"><span>Matriculation number <b class="required">*</b></span><input name="matriculation_number" required value="{{ draft.get('matriculation_number', '') }}" placeholder="e.g. 1234567"></label>
+          <label class="field"><span>Email <small>optional</small></span><input type="email" name="email" autocomplete="email" value="{{ draft.get('email', '') }}" placeholder="student@example.edu"></label>
+          <label class="field"><span>Degree programme <small>optional</small></span><input name="program" value="{{ draft.get('program', '') }}" placeholder="e.g. M.Sc. Computer Science"></label>
+        </div>
+      </section>
+
+      <section class="form-section">
+        <div class="section-kicker"><span class="section-index">02</span><div><h2>Submission details</h2><p>Choose the format and the assessment profile that fits the work.</p></div></div>
+        <div class="fields-grid">
+          <label class="field"><span>Submission type <b class="required">*</b></span>
+            <select id="work_type" name="work_type" required>
+              {% for submission_type in submission_types %}
+              <option value="{{ submission_type }}" {% if draft.get('work_type') == submission_type %}selected{% endif %}>{{ submission_type }}</option>
+              {% endfor %}
+            </select>
+          </label>
+          <label class="field"><span>Assessment rubric <b class="required">*</b></span>
+            <select id="rubric_id" name="rubric_id" required>
+              {% for profile in profiles %}
+              <option value="{{ profile.rubric.id }}" data-work-types="{{ profile.work_types|join(',') }}" {% if profile.rubric.id == rubric.id %}selected{% endif %}>{{ profile.rubric.name }}</option>
+              {% endfor %}
+            </select>
+          </label>
+          <label class="field field-wide"><span>Submission title <b class="required">*</b></span><input name="report_title" required maxlength="240" value="{{ draft.get('report_title', '') }}" placeholder="Enter the title of the work"></label>
+          <label class="field"><span>Course or module</span><input name="course" value="{{ draft.get('course', 'Educational Technologies') }}" placeholder="Educational Technologies"></label>
+        </div>
+      </section>
+
+      <div class="form-submit-bar">
+        <a class="button button-quiet" href="/">Cancel</a>
+        <div><span>Grading starts on the next step.</span><button class="button button-primary" type="submit">Continue <span aria-hidden="true">→</span></button></div>
+      </div>
+    </div>
+
+    <aside class="rubric-guide" aria-label="Rubric point distribution">
+      <span class="eyebrow">RUBRIC GUIDE</span>
+      <h2>Point distribution</h2>
+      <p>Compare the available profiles. The selected profile is highlighted.</p>
+      {% for profile in profiles %}
+      <article class="guide-profile {% if profile.rubric.id == rubric.id %}is-selected{% endif %}" data-rubric-profile="{{ profile.rubric.id }}">
+        <div class="guide-profile-heading"><h3>{{ profile.rubric.name }}</h3><span>{{ profile.maximum }} pts</span></div>
+        <ul>
+          {% for category, criteria in profile.groups %}
+          <li><span>{{ category }}</span><strong>{{ criteria|sum(attribute='max_points') }}</strong></li>
+          {% endfor %}
+        </ul>
+        <a href="/rubric/{{ profile.rubric.id }}">View criteria and guidance →</a>
+      </article>
+      {% endfor %}
+      <p class="source-note">Thesis profiles are adapted from EduTec V2.1. Confirm the applicable rubric with the supervisor.</p>
+    </aside>
+  </div>
+</form>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', path='/evaluation.js') }}" defer></script>{% endblock %}

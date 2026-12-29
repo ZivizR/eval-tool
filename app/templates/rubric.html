@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}Rubric{% endblock %}
+{% block content %}
+<section class="form-intro">
+  <a class="back-link" href="/rubric">← All assessment frameworks</a>
+  <span class="eyebrow">ASSESSMENT FRAMEWORK</span>
+  <div class="form-heading-row"><div><h1>{{ rubric.name }}</h1><p>{{ rubric.description }}</p></div><div class="total-chip"><span>Total possible</span><strong>{{ maximum }} pts</strong></div></div>
+</section>
+<section class="section-block rubric-overview">
+  {% for category, criteria in groups %}
+  <div class="category-heading"><h3>{{ category }}</h3><span>{{ criteria|sum(attribute='max_points') }} points</span></div>
+  {% for criterion in criteria %}
+  <article class="criterion-card rubric-readonly">
+    <div class="criterion-top"><div><h4>{{ criterion.title }}</h4><p>{{ criterion.description }}</p></div><span class="max-points">max <strong>{{ criterion.max_points }}</strong></span></div>
+    <div class="band-list">
+      {% for band in sorted_bands(criterion) %}
+      <div class="band-row"><span class="band-range">{{ band.min_points }}–{{ band.max_points }}</span><div><strong>{{ band.label }}</strong><p>{{ band.description }}</p></div></div>
+      {% endfor %}
+    </div>
+  </article>
+  {% endfor %}
+  {% endfor %}
+  <div class="rubric-actions"><a class="button button-primary" href="/grade?rubric_id={{ rubric.id }}">Use this rubric <span aria-hidden="true">↗</span></a></div>
+</section>
+{% if rubric.name != "Seminar Project Evaluation" %}
+<p class="source-note">Adapted for this demo from EduTec V2.1 (2021). Confirm the current rubric and subcriterion weighting with the supervisor before formal use.</p>
+{% endif %}
+{% endblock %}

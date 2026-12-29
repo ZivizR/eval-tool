@@ -1,0 +1,93 @@
+{% extends "base.html" %}
+{% block title %}Grade submission{% endblock %}
+{% block content %}
+<section class="form-intro">
+  <a class="back-link" href="/">← Back to overview</a>
+  <span class="eyebrow">STEP 2 OF 2 · EVALUATION</span>
+  <h1>Grade the submission</h1>
+  <p>Use the rubric descriptions as a guide. Add your own feedback separately for every criterion.</p>
+</section>
+
+{% if error %}<div class="alert" role="alert"><span>!</span><div>{{ error }}</div></div>{% endif %}
+
+<form class="evaluation-form" action="/grade/submit" method="post">
+  <input type="hidden" name="csrf" value="{{ csrf }}">
+  {% for field in ["first_name", "last_name", "matriculation_number", "email", "program", "work_type", "report_title", "course", "rubric_id"] %}
+  <input type="hidden" name="{{ field }}" value="{{ submission.get(field, '') }}">
+  {% endfor %}
+<section class="submission-summary" aria-label="Submission details">
+  <div><small>STUDENT</small><strong>{{ submission.first_name }} {{ submission.last_name }}</strong><span>MN {{ submission.matriculation_number }}</span><span>{{ submission.email or 'Email not provided' }}</span></div>
+  <div><small>SUBMISSION</small><strong>{{ submission.report_title }}</strong><span>{{ submission.work_type }} · {{ submission.course or 'Educational Technologies' }}</span></div>
+  <div><small>ASSESSMENT PROFILE</small><strong>{{ rubric.name }}</strong><span>{{ submission.program or 'Degree programme not provided' }}</span></div>
+  <button class="button button-quiet" type="submit" formaction="/grade/edit" formmethod="post" formnovalidate>Edit details</button>
+</section>
+
+  <div class="evaluation-layout">
+    <div class="evaluation-main">
+      <section class="form-section rubric-section">
+        <div class="section-kicker"><span class="section-index">01</span><div><h2>{{ rubric.name }}</h2><p>Select a guidance band to display the standardized description and suggest a score. Adjust the score and add your personal feedback separately.</p></div></div>
+        {% for category, criteria in groups %}
+        <div class="category-heading">
+          <h3>{{ category }}</h3>
+          <span>{{ criteria|sum(attribute='max_points') }} points</span>
+        </div>
+        {% for criterion in criteria %}
+        <article class="criterion-card">
+          <div class="criterion-top">
+            <div><h4>{{ criterion.title }} <span class="required">*</span></h4><p>{{ criterion.description }}</p></div>
+            <span class="max-points">max <strong>{{ criterion.max_points }}</strong></span>
+          </div>
+          <div class="criterion-controls">
+            <label class="field">
+              <span>Standardized guidance</span>
+              <select class="band-select" data-score="score_{{ criterion.id }}" data-guidance="guidance_{{ criterion.id }}">
+                <option value="">Choose a guidance band</option>
+                {% for band in sorted_bands(criterion) %}
+                <option value="{{ band.min_points }}-{{ band.max_points }}" data-low="{{ band.min_points }}" data-high="{{ band.max_points }}" data-description="{{ band.description }}">{{ band.label }} · {{ band.min_points }}–{{ band.max_points }} pts</option>
+                {% endfor %}
+              </select>
+            </label>
+            <label class="field score-field">
+              <span>Points awarded</span>
+              <div class="score-input-wrap">
+                <button class="score-step" type="button" data-score-step="-1" data-score="score_{{ criterion.id }}" aria-label="Decrease {{ criterion.title }} score">−</button>
+                <input class="score-input" id="score_{{ criterion.id }}" name="score_{{ criterion.id }}" type="number" min="0" max="{{ criterion.max_points }}" step="0.01" value="{{ score_draft.get('score_' ~ criterion.id, '') }}" required>
+                <button class="score-step" type="button" data-score-step="1" data-score="score_{{ criterion.id }}" aria-label="Increase {{ criterion.title }} score">+</button>
+                <span>/ {{ criterion.max_points }}</span>
+              </div>
+            </label>
+          </div>
+          <div class="standard-guidance" id="guidance_{{ criterion.id }}" aria-live="polite"></div>
+          <label class="field feedback-field">
+            <span>Additional teacher feedback <small>optional</small></span>
+            <textarea name="teacher_comment_{{ criterion.id }}" rows="3" maxlength="2750" placeholder="Add your own observation, example, or recommendation. This is kept separate from the standardized rubric guidance.">{{ score_draft.get('teacher_comment_' ~ criterion.id, '') }}</textarea>
+          </label>
+        </article>
+        {% endfor %}
+        {% endfor %}
+      </section>
+
+      <section class="form-section conclusion-section">
+        <div class="section-kicker"><span class="section-index">02</span><div><h2>Overall conclusion</h2><p>Summarise the assessment and provide a clear next step.</p></div></div>
+        <label class="field"><span>Conclusion <b class="required">*</b></span><textarea name="conclusion" rows="5" maxlength="1600" required placeholder="Write a concise overall assessment...">{{ score_draft.get('conclusion', '') }}</textarea><small class="field-hint">Required · max. 1,600 characters</small></label>
+      </section>
+
+      <div class="form-submit-bar">
+        <a class="button button-quiet" href="/grade">Cancel evaluation</a>
+        <div><span>Review the score estimate before creating the report.</span><button class="button button-primary" type="submit">Generate report <span aria-hidden="true">→</span></button></div>
+      </div>
+    </div>
+
+    <aside class="score-estimate" id="score-estimate" data-maximum="{{ maximum }}" data-total-criteria="{{ rubric.criteria|length }}" aria-live="polite">
+      <span class="eyebrow">LIVE SCORE ESTIMATE</span>
+      <h2>Current points earned</h2>
+      <div class="estimate-total"><strong><span id="current-raw">0</span></strong><span>/ {{ maximum }} rubric points</span></div>
+      <div class="estimate-percent"><strong><span id="current-percent">0.0</span> / 100</strong><span>normalized points</span></div>
+      <div class="progress-track"><span id="score-progress"></span></div>
+      <p><span id="scored-count">0</span> of {{ rubric.criteria|length }} criteria scored</p>
+      <small>Estimate updates as you enter or adjust criterion scores. The final result is normalized to a 0–100 point scale.</small>
+    </aside>
+  </div>
+</form>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', path='/evaluation.js') }}" defer></script>{% endblock %}

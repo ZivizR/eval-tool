@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}Assessment frameworks{% endblock %}
+{% block content %}
+<section class="form-intro">
+  <a class="back-link" href="/">← Back to overview</a>
+  <span class="eyebrow">ASSESSMENT FRAMEWORKS</span>
+  <div class="form-heading-row"><div><h1>Choose a rubric</h1><p>Use the seminar rubric for the course assignment, or select a research or development profile for academic work.</p></div></div>
+</section>
+<section class="framework-grid">
+  {% for rubric in rubrics %}
+  <article class="framework-card">
+    <span class="eyebrow">{% if rubric.id == seminar_id %}SEMINAR{% else %}THESIS / RESEARCH{% endif %}</span>
+    <h2>{{ rubric.name }}</h2>
+    <p>{{ rubric.description }}</p>
+    <div class="framework-card-footer">
+      <strong>{{ maximums[rubric.id] }} points</strong>
+      <a class="button button-secondary" href="/rubric/{{ rubric.id }}">View rubric</a>
+    </div>
+  </article>
+  {% endfor %}
+</section>
+<p class="source-note">The thesis profiles are adapted from EduTec V2.1 (2021). Confirm the applicable rubric and current weighting with the supervisor before formal use.</p>
+{% endblock %}

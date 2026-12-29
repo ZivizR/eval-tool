@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block title %}Evaluation report{% endblock %}
+{% block content %}
+<section class="report-hero">
+  <a class="back-link" href="/">← Back to overview</a>
+  <div class="report-heading">
+    <div><span class="eyebrow"><span class="eyebrow-line"></span> EVALUATION COMPLETE</span><h1>Assessment report</h1><p>Review the feedback below, then download a PDF copy.</p></div>
+    <a class="button button-primary" href="/reports/{{ assessment.id }}/pdf" download>Download PDF <span aria-hidden="true">↓</span></a>
+  </div>
+  <div class="report-meta-grid">
+    <div><small>STUDENT</small><strong>{{ assessment.submission.student.name }}</strong><span>MN {{ assessment.submission.student.matriculation_number }}</span></div>
+    <div><small>SUBMISSION</small><strong>{{ assessment.submission.title }}</strong><span>{{ assessment.submission.course or 'Educational Technologies' }} · {{ assessment.submission.notes or 'Academic work' }}</span></div>
+    <div><small>ASSESSED</small><strong>{{ assessment.created_at.strftime("%d %B %Y") }}</strong><span>By {{ assessment.grader.display_name }}</span></div>
+  </div>
+</section>
+
+<section class="results-summary">
+  <div><span class="eyebrow">FINAL RESULT</span><h2>{{ "%.1f"|format(totals.percent) }} <small>/ 100</small></h2><p>points on the common 0–100 scale</p></div>
+  <div class="summary-progress"><div class="summary-progress-label"><span>{{ assessment.rubric.name }}</span><strong>{{ "%.1f"|format(totals.percent) }}%</strong></div><div class="progress-track"><span style="width: {{ [totals.percent, 100]|min }}%"></span></div><small>Raw rubric score: {{ "%.2f"|format(totals.awarded) }} / {{ totals.maximum }} points</small></div>
+</section>
+
+<section class="section-block report-results">
+  <div class="section-heading"><div><span class="eyebrow">DETAILED FEEDBACK</span><h2>Criterion-by-criterion review</h2></div><span class="section-caption">Total possible: {{ totals.maximum }} points</span></div>
+  {% for category, criteria in groups %}
+  <div class="category-heading"><h3>{{ category }}</h3><span>{{ criteria|sum(attribute='max_points') }} points</span></div>
+  {% for criterion in criteria %}
+    {% set score = scores.get(criterion.id) %}
+    {% set band = matching_band(criterion, score.points) if score else none %}
+    <article class="result-card">
+      <div class="result-score"><strong>{{ "%.2f"|format(score.points if score else 0) }}</strong><span>/ {{ criterion.max_points }}</span></div>
+      <div class="result-body">
+        <div class="result-title"><h4>{{ criterion.title }}</h4>{% if band %}<span class="soft-pill">{{ band.label }}</span>{% endif %}</div>
+        {% if band %}<p class="result-description"><strong>Standardized guidance:</strong> {{ band.description }}</p>{% endif %}
+        <p class="result-description"><strong>Teacher's additional feedback:</strong> {{ score.comment if score and score.comment else 'No additional feedback provided.' }}</p>
+      </div>
+    </article>
+  {% endfor %}
+  {% endfor %}
+</section>
+
+<section class="conclusion-card">
+  <div class="conclusion-icon">✳</div>
+  <div><span class="eyebrow">OVERALL CONCLUSION</span><h2>A note for the student</h2><p>{{ assessment.overall_comment }}</p></div>
+</section>
+<div class="report-bottom-actions"><a class="button button-secondary" href="/grade">Create another evaluation</a><a class="text-link" href="/reports/{{ assessment.id }}/pdf">Download PDF report ↓</a></div>
+{% endblock %}
