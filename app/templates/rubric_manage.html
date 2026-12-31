@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block title %}Manage rubrics{% endblock %}
+{% block content %}
+<section class="form-intro">
+  <a class="back-link" href="/rubric">← All assessment frameworks</a>
+  <span class="eyebrow">ASSESSMENT FRAMEWORKS</span>
+  <div class="form-heading-row">
+    <div><h1>Manage rubrics</h1><p>Create and update the criteria used for future evaluations.</p></div>
+    <a class="button button-primary" href="/rubric/manage/new">Add rubric <span aria-hidden="true">+</span></a>
+  </div>
+</section>
+{% if notice %}<div class="alert alert-success" role="status">{{ notice|replace('+', ' ') }}</div>{% endif %}
+<p class="source-note">Editing a rubric with saved evaluations creates a new version, keeping previous reports unchanged.</p>
+<section class="rubric-management-list">
+  {% for rubric in rubrics %}
+  <article class="framework-card">
+    <div class="rubric-management-heading">
+      <div><span class="eyebrow">{{ maximums[rubric.id] }} POINTS</span><h2>{{ rubric.name }}</h2></div>
+      {% if rubric.id in used_ids %}<span class="soft-pill">Used in evaluations</span>{% endif %}
+    </div>
+    <p>{{ rubric.description }}</p>
+    {% if rubric.work_types %}
+    <div class="rubric-work-types"><strong>Submission types:</strong> {{ rubric.work_types|map(attribute='work_type')|join(', ') }}</div>
+    {% elif rubric.id in used_ids %}
+    <div class="rubric-work-types"><strong>Historical version:</strong> kept for existing reports</div>
+    {% endif %}
+    <div class="framework-card-footer">
+      <span>{{ rubric.criteria|length }} criteria</span>
+      <div><a class="button button-quiet" href="/rubric/{{ rubric.id }}">Preview</a> <a class="button button-secondary" href="/rubric/manage/{{ rubric.id }}/edit">Edit</a></div>
+    </div>
+  </article>
+  {% endfor %}
+</section>
+{% endblock %}

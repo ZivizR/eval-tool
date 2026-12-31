@@ -57,24 +57,6 @@
         <div><span>Grading starts on the next step.</span><button class="button button-primary" type="submit">Continue <span aria-hidden="true">→</span></button></div>
       </div>
     </div>
-
-    <aside class="rubric-guide" aria-label="Rubric point distribution">
-      <span class="eyebrow">RUBRIC GUIDE</span>
-      <h2>Point distribution</h2>
-      <p>Compare the available profiles. The selected profile is highlighted.</p>
-      {% for profile in profiles %}
-      <article class="guide-profile {% if profile.rubric.id == rubric.id %}is-selected{% endif %}" data-rubric-profile="{{ profile.rubric.id }}">
-        <div class="guide-profile-heading"><h3>{{ profile.rubric.name }}</h3><span>{{ profile.maximum }} pts</span></div>
-        <ul>
-          {% for category, criteria in profile.groups %}
-          <li><span>{{ category }}</span><strong>{{ criteria|sum(attribute='max_points') }}</strong></li>
-          {% endfor %}
-        </ul>
-        <a href="/rubric/{{ profile.rubric.id }}">View criteria and guidance →</a>
-      </article>
-      {% endfor %}
-      <p class="source-note">Thesis profiles are adapted from EduTec V2.1. Confirm the applicable rubric with the supervisor.</p>
-    </aside>
   </div>
 </form>
 {% endblock %}

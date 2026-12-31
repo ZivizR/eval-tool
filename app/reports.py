@@ -11,7 +11,7 @@ from reportlab.pdfbase.ttfonts import TTFont
 from reportlab.platypus import Paragraph, SimpleDocTemplate, Spacer, Table, TableStyle
 
 from app.models import Assessment
-from app.services import matching_band, score_map, totals
+from app.services import score_guidance, score_map, totals
 
 FONT_CANDIDATES = [
     Path("/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf"),
@@ -105,7 +105,7 @@ def assessment_pdf(assessment: Assessment) -> bytes:
         score = scores.get(criterion.id)
         points = score.points if score else 0
         comment = score.comment if score else ""
-        band = matching_band(criterion, points)
+        band = score_guidance(criterion, score)
         feedback = []
         if band:
             feedback.append(f"<b>Standardized guidance:</b> {escape(band.description)}")

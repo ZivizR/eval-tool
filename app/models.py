@@ -60,6 +60,20 @@ class Rubric(Base):
         cascade="all, delete-orphan",
         order_by="Criterion.position",
     )
+    work_types: Mapped[list["RubricWorkType"]] = relationship(
+        back_populates="rubric",
+        cascade="all, delete-orphan",
+        order_by="RubricWorkType.work_type",
+    )
+
+
+class RubricWorkType(Base):
+    __tablename__ = "rubric_work_types"
+
+    rubric_id: Mapped[int] = mapped_column(ForeignKey("rubrics.id"), primary_key=True)
+    work_type: Mapped[str] = mapped_column(String(80), primary_key=True)
+
+    rubric: Mapped[Rubric] = relationship(back_populates="work_types")
 
 
 class Criterion(Base):
@@ -87,8 +101,8 @@ class Band(Base):
     id: Mapped[int] = mapped_column(primary_key=True)
     criterion_id: Mapped[int] = mapped_column(ForeignKey("criteria.id"))
     label: Mapped[str] = mapped_column(String(40))
-    min_points: Mapped[int] = mapped_column(Integer)
-    max_points: Mapped[int] = mapped_column(Integer)
+    min_points: Mapped[Decimal] = mapped_column(Numeric(6, 2))
+    max_points: Mapped[Decimal] = mapped_column(Numeric(6, 2))
     description: Mapped[str] = mapped_column(Text)
 
     criterion: Mapped[Criterion] = relationship(back_populates="bands")
@@ -123,6 +137,8 @@ class Score(Base):
     criterion_id: Mapped[int] = mapped_column(ForeignKey("criteria.id"))
     points: Mapped[Decimal] = mapped_column(Numeric(6, 2))
     comment: Mapped[str] = mapped_column(Text, default="")
+    guidance_label: Mapped[str | None] = mapped_column(String(40), nullable=True)
+    guidance_description: Mapped[str | None] = mapped_column(Text, nullable=True)
 
     assessment: Mapped[Assessment] = relationship(back_populates="scores")
     criterion: Mapped[Criterion] = relationship()

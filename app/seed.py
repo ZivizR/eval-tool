@@ -4,9 +4,19 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session, selectinload
 
 from app.auth import hash_password
-from app.models import Assessment, Band, Criterion, Rubric, Score, Student, Submission, User
+from app.models import (
+    Assessment,
+    Band,
+    Criterion,
+    Rubric,
+    RubricWorkType,
+    Score,
+    Student,
+    Submission,
+    User,
+)
 from app.rubric_gen import academic_band_overrides, build_bands
-from app.seed_data import DEMO_SCORES, RUBRICS
+from app.seed_data import DEMO_SCORES, RUBRICS, RUBRIC_WORK_TYPES
 
 DEMO_PASSWORD = "demo"
 
@@ -51,7 +61,7 @@ def seed_if_empty(db: Session) -> None:
             .options(selectinload(Rubric.criteria).selectinload(Criterion.bands))
         )
         if existing is None:
-            save_rubric(db, spec, "seed")
+            existing = save_rubric(db, spec, "seed")
         elif spec.get("band_style") == "academic" and existing.source == "seed":
             criteria_by_title = {item["title"]: item for item in spec["criteria"]}
             for criterion in existing.criteria:
@@ -61,6 +71,11 @@ def seed_if_empty(db: Session) -> None:
                 )
                 for band in criterion.bands:
                     band.description = details[band.label]
+        if existing is not None and existing.source == "seed":
+            existing_work_types = {item.work_type for item in existing.work_types}
+            for work_type in RUBRIC_WORK_TYPES.get(spec["name"], []):
+                if work_type not in existing_work_types:
+                    existing.work_types.append(RubricWorkType(work_type=work_type))
     db.flush()
 
     if not create_demo_assessment:

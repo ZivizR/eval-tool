@@ -10,16 +10,25 @@
 
 {% if error %}<div class="alert" role="alert"><span>!</span><div>{{ error }}</div></div>{% endif %}
 
-<form class="evaluation-form" action="/grade/submit" method="post">
+<form class="evaluation-form" action="{% if assessment_id %}/reports/{{ assessment_id }}/edit{% else %}/grade/submit{% endif %}" method="post">
   <input type="hidden" name="csrf" value="{{ csrf }}">
   {% for field in ["first_name", "last_name", "matriculation_number", "email", "program", "work_type", "report_title", "course", "rubric_id"] %}
   <input type="hidden" name="{{ field }}" value="{{ submission.get(field, '') }}">
+  {% endfor %}
+  {% for key, value in score_draft.items() %}
+  {% if key.startswith("guidance_label_") %}
+  <input type="hidden" name="{{ key }}" value="{{ value }}">
+  {% endif %}
   {% endfor %}
 <section class="submission-summary" aria-label="Submission details">
   <div><small>STUDENT</small><strong>{{ submission.first_name }} {{ submission.last_name }}</strong><span>MN {{ submission.matriculation_number }}</span><span>{{ submission.email or 'Email not provided' }}</span></div>
   <div><small>SUBMISSION</small><strong>{{ submission.report_title }}</strong><span>{{ submission.work_type }} · {{ submission.course or 'Educational Technologies' }}</span></div>
   <div><small>ASSESSMENT PROFILE</small><strong>{{ rubric.name }}</strong><span>{{ submission.program or 'Degree programme not provided' }}</span></div>
+  {% if assessment_id %}
+  <a class="button button-quiet" href="/reports/{{ assessment_id }}">Cancel editing</a>
+  {% else %}
   <button class="button button-quiet" type="submit" formaction="/grade/edit" formmethod="post" formnovalidate>Edit details</button>
+  {% endif %}
 </section>
 
   <div class="evaluation-layout">
@@ -43,20 +52,28 @@
               <select class="band-select" data-score="score_{{ criterion.id }}" data-guidance="guidance_{{ criterion.id }}">
                 <option value="">Choose a guidance band</option>
                 {% for band in sorted_bands(criterion) %}
-                <option value="{{ band.min_points }}-{{ band.max_points }}" data-low="{{ band.min_points }}" data-high="{{ band.max_points }}" data-description="{{ band.description }}">{{ band.label }} · {{ band.min_points }}–{{ band.max_points }} pts</option>
+                <option value="{{ band.min_points }}-{{ band.max_points }}" data-label="{{ band.label }}" data-low="{{ band.min_points }}" data-high="{{ band.max_points }}" data-description="{{ band.description }}">{{ band.label }} · {{ '%g'|format(band.min_points) }}–{{ '%g'|format(band.max_points) }} pts</option>
                 {% endfor %}
               </select>
             </label>
             <label class="field score-field">
               <span>Points awarded</span>
               <div class="score-input-wrap">
-                <button class="score-step" type="button" data-score-step="-1" data-score="score_{{ criterion.id }}" aria-label="Decrease {{ criterion.title }} score">−</button>
-                <input class="score-input" id="score_{{ criterion.id }}" name="score_{{ criterion.id }}" type="number" min="0" max="{{ criterion.max_points }}" step="0.01" value="{{ score_draft.get('score_' ~ criterion.id, '') }}" required>
-                <button class="score-step" type="button" data-score-step="1" data-score="score_{{ criterion.id }}" aria-label="Increase {{ criterion.title }} score">+</button>
+                <button class="score-step" type="button" data-score-step="-0.5" data-score="score_{{ criterion.id }}" aria-label="Decrease {{ criterion.title }} score">−</button>
+                <input class="score-input" id="score_{{ criterion.id }}" name="score_{{ criterion.id }}" type="number" min="0" max="{{ criterion.max_points }}" step="any" data-original-score="{% if assessment_id %}{{ score_draft.get('score_' ~ criterion.id, '') }}{% endif %}" data-original-guidance="{{ score_draft.get('guidance_label_' ~ criterion.id, '') }}" value="{{ score_draft.get('score_' ~ criterion.id, '') }}" required>
+                <button class="score-step" type="button" data-score-step="0.5" data-score="score_{{ criterion.id }}" aria-label="Increase {{ criterion.title }} score">+</button>
                 <span>/ {{ criterion.max_points }}</span>
               </div>
             </label>
           </div>
+          <details class="guidance-reference">
+            <summary>View descriptions before choosing</summary>
+            <ul>
+              {% for band in sorted_bands(criterion) %}
+              <li><strong>{{ band.label }} · {{ '%g'|format(band.min_points) }}–{{ '%g'|format(band.max_points) }} pts</strong><p>{{ band.description }}</p></li>
+              {% endfor %}
+            </ul>
+          </details>
           <div class="standard-guidance" id="guidance_{{ criterion.id }}" aria-live="polite"></div>
           <label class="field feedback-field">
             <span>Additional teacher feedback <small>optional</small></span>
@@ -73,8 +90,13 @@
       </section>
 
       <div class="form-submit-bar">
+        {% if assessment_id %}
+        <a class="button button-quiet" href="/reports/{{ assessment_id }}">Cancel editing</a>
+        <div><span>Review changes before saving the report.</span><button class="button button-primary" type="submit">Save changes <span aria-hidden="true">→</span></button></div>
+        {% else %}
         <a class="button button-quiet" href="/grade">Cancel evaluation</a>
         <div><span>Review the score estimate before creating the report.</span><button class="button button-primary" type="submit">Generate report <span aria-hidden="true">→</span></button></div>
+        {% endif %}
       </div>
     </div>
 

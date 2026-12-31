@@ -6,6 +6,8 @@ criterion (10–9, 8–7, 6–5, 4–3, 0–2). It does not call an external mod
 so the application runs without an API key.
 """
 
+from decimal import Decimal
+
 LABELS = ["Excellent", "Good", "Satisfactory", "Weak", "Poor"]
 
 
@@ -13,26 +15,34 @@ class RubricInputError(ValueError):
     pass
 
 
-def point_bands(max_points: int) -> list[tuple[int, int]]:
-    """Return inclusive (low, high) bands that cover every integer from 0 to max_points."""
+def point_bands(max_points: int) -> list[tuple[Decimal, Decimal]]:
+    """Return half-point bands that cover the criterion's full scoring scale."""
     if max_points < 1:
         raise RubricInputError("Maximum points must be at least 1.")
     count = max_points + 1
     if count < 5:
-        return [(value, value) for value in range(max_points, -1, -1)]
+        integer_bands = [(value, value) for value in range(max_points, -1, -1)]
+    else:
+        width = count // 5
+        remainder = count % 5
+        widths = [width] * 5
+        widths[-1] += remainder
+        integer_bands = []
+        high = max_points
+        for size in widths:
+            low = high - size + 1
+            integer_bands.append((low, high))
+            high = low - 1
 
-    width = count // 5
-    remainder = count % 5
-    widths = [width] * 5
-    widths[-1] += remainder
-
-    bands = []
-    high = max_points
-    for size in widths:
-        low = high - size + 1
-        bands.append((low, high))
-        high = low - 1
-    return bands
+    return [
+        (
+            Decimal(low),
+            Decimal(high)
+            if high == max_points
+            else Decimal(high) + Decimal("0.5"),
+        )
+        for low, high in integer_bands
+    ]
 
 
 def labels_for(count: int) -> list[str]:

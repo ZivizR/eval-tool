@@ -1,5 +1,19 @@
 """The seminar's report and application criteria, combined for one evaluation."""
 
+SUBMISSION_TYPES = [
+    "Seminar report",
+    "Research paper",
+    "Bachelor thesis",
+    "Master thesis",
+]
+
+RUBRIC_WORK_TYPES = {
+    "Seminar Project Evaluation": ["Seminar report"],
+    "Research-driven work": ["Research paper", "Bachelor thesis", "Master thesis"],
+    "Design-driven thesis": ["Bachelor thesis", "Master thesis"],
+    "Design-driven thesis with small evaluation": ["Bachelor thesis", "Master thesis"],
+}
+
 RUBRIC = {
     "name": "Seminar Project Evaluation",
     "description": (

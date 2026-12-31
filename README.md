@@ -11,7 +11,11 @@ EduGrade is a web demo for assessing academic work. It collects student and subm
 
 The thesis profiles are adapted from [EduTec Assessment Rubrics V2.1 (2021)](https://edutec.science/wp-content/uploads/2021/08/2021_Assessment_Rubrics_EduTec_V_2.1.pdf). The overall section weights follow that reference; some subcriterion weights are an illustrative breakdown for this demo and should be confirmed with the supervisor. EduTec's [current templates and assessment page](https://edutec.science/templates/) may link to newer guidance. Choose a thesis rubric by project approach, not only by whether it is a Bachelor or Master thesis. The app allows up to two decimal places per criterion and reports the final result on a common 0–100 point scale. It does not convert points into a German grade.
 
-Evaluation follows two steps: enter the submission details and select a rubric, then review those details while scoring. The second step shows a live score estimate. Selecting a standardized guidance band suggests a score and displays its description; additional teacher feedback is entered separately and appears alongside the standardized guidance in the final report. A conclusion is required before an evaluation can be saved. Existing databases are seeded with any missing profiles on startup; no manual database reset is required.
+Evaluation follows two steps: enter the submission details and select a rubric, then review those details while scoring. Scores can be entered in half-point increments. Each guidance band shows its point range and description before selection; choosing one suggests its upper-bound score. Additional teacher feedback is entered separately and appears alongside the standardized guidance in the final report and PDF. A conclusion is required before an evaluation can be saved. Existing databases are seeded with any missing profiles on startup; no manual database reset is required.
+
+Rubrics can be created and managed from **Manage rubrics**. A rubric defines its available submission types and criteria; guidance bands are generated from the criterion descriptions. Editing a rubric already used by an evaluation creates a new version for future use and retains the old version only for its existing reports. Saved evaluations can also be reopened from their report and updated.
+
+This demo does not authenticate users. Do not expose it publicly or enter real student data until authentication and appropriate data-protection controls are added.
 
 ## Run with Docker
 

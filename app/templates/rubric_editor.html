@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% block title %}{% if rubric %}Edit rubric{% else %}New rubric{% endif %}{% endblock %}
+{% block content %}
+<section class="form-intro">
+  <a class="back-link" href="/rubric/manage">← Manage rubrics</a>
+  <span class="eyebrow">ASSESSMENT FRAMEWORK</span>
+  <h1>{% if rubric %}Edit rubric{% else %}Create a rubric{% endif %}</h1>
+  <p>Set the criteria and maximum points. Guidance bands are generated from each criterion's description.</p>
+</section>
+{% if error %}<div class="alert" role="alert"><span>!</span><div>{{ error }}</div></div>{% endif %}
+<form class="rubric-editor-form" method="post" action="{% if rubric %}/rubric/manage/{{ rubric.id }}/edit{% else %}/rubric/manage/new{% endif %}">
+  <input type="hidden" name="csrf" value="{{ csrf }}">
+  <section class="form-section">
+    <div class="fields-grid">
+      <label class="field field-wide"><span>Rubric name <b class="required">*</b></span><input name="name" maxlength="200" required value="{{ rubric.name if rubric else '' }}"></label>
+      <label class="field field-wide"><span>Description</span><textarea name="description" rows="3" maxlength="4000">{{ rubric.description if rubric else '' }}</textarea></label>
+    </div>
+    <fieldset class="work-type-picker">
+      <legend>Available for submission types <b class="required">*</b></legend>
+      <div class="work-type-options">
+        {% for submission_type in submission_types %}
+        <label><input type="checkbox" name="work_types" value="{{ submission_type }}" {% if submission_type in selected_work_types %}checked{% endif %}> {{ submission_type }}</label>
+        {% endfor %}
+      </div>
+    </fieldset>
+  </section>
+
+  <section class="form-section">
+    <div class="section-kicker"><span class="section-index">01</span><div><h2>Criteria</h2><p>Each criterion needs a category, title, and maximum from 1 to 100 points.</p></div></div>
+    <div class="criterion-editor-list" id="criterion-editor-list">
+      {% for criterion in criteria_rows %}
+      <article class="criterion-editor-card">
+        <div class="criterion-editor-fields">
+          <label class="field"><span>Category <b class="required">*</b></span><input name="criterion_category" maxlength="80" required value="{{ criterion.category }}" placeholder="e.g. Report"></label>
+          <label class="field"><span>Criterion <b class="required">*</b></span><input name="criterion_title" maxlength="200" required value="{{ criterion.title }}" placeholder="e.g. Relevance of the project"></label>
+          <label class="field"><span>Maximum points <b class="required">*</b></span><input name="criterion_max_points" type="number" min="1" max="100" step="1" required value="{{ criterion.max_points }}" placeholder="10"></label>
+          <label class="field field-wide"><span>Criterion description</span><textarea name="criterion_description" rows="2" placeholder="Describe what should be assessed.">{{ criterion.description }}</textarea></label>
+        </div>
+        <button class="text-link remove-criterion" type="button">Remove criterion</button>
+      </article>
+      {% endfor %}
+    </div>
+    <template id="criterion-editor-template">
+      <article class="criterion-editor-card">
+        <div class="criterion-editor-fields">
+          <label class="field"><span>Category <b class="required">*</b></span><input name="criterion_category" maxlength="80" required placeholder="e.g. Report"></label>
+          <label class="field"><span>Criterion <b class="required">*</b></span><input name="criterion_title" maxlength="200" required placeholder="e.g. Relevance of the project"></label>
+          <label class="field"><span>Maximum points <b class="required">*</b></span><input name="criterion_max_points" type="number" min="1" max="100" step="1" required placeholder="10"></label>
+          <label class="field field-wide"><span>Criterion description</span><textarea name="criterion_description" rows="2" placeholder="Describe what should be assessed."></textarea></label>
+        </div>
+        <button class="text-link remove-criterion" type="button">Remove criterion</button>
+      </article>
+    </template>
+    <button class="button button-secondary" id="add-criterion" type="button">Add criterion <span aria-hidden="true">+</span></button>
+  </section>
+
+  <div class="form-submit-bar">
+    <a class="button button-quiet" href="/rubric/manage">Cancel</a>
+    <div><span>Standard guidance bands will be rebuilt from these criteria.</span><button class="button button-primary" type="submit">Save rubric <span aria-hidden="true">→</span></button></div>
+  </div>
+</form>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', path='/rubric_editor.js') }}" defer></script>{% endblock %}

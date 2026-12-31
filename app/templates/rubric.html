@@ -14,13 +14,19 @@
     <div class="criterion-top"><div><h4>{{ criterion.title }}</h4><p>{{ criterion.description }}</p></div><span class="max-points">max <strong>{{ criterion.max_points }}</strong></span></div>
     <div class="band-list">
       {% for band in sorted_bands(criterion) %}
-      <div class="band-row"><span class="band-range">{{ band.min_points }}–{{ band.max_points }}</span><div><strong>{{ band.label }}</strong><p>{{ band.description }}</p></div></div>
+      <div class="band-row"><span class="band-range">{{ '%g'|format(band.min_points) }}–{{ '%g'|format(band.max_points) }}</span><div><strong>{{ band.label }}</strong><p>{{ band.description }}</p></div></div>
       {% endfor %}
     </div>
   </article>
   {% endfor %}
   {% endfor %}
-  <div class="rubric-actions"><a class="button button-primary" href="/grade?rubric_id={{ rubric.id }}">Use this rubric <span aria-hidden="true">↗</span></a></div>
+  <div class="rubric-actions">
+    {% if rubric.work_types %}
+    <a class="button button-primary" href="/grade?rubric_id={{ rubric.id }}">Use this rubric <span aria-hidden="true">↗</span></a>
+    {% else %}
+    <p class="field-hint">Historical version retained for existing evaluations.</p>
+    {% endif %}
+  </div>
 </section>
 {% if rubric.name != "Seminar Project Evaluation" %}
 <p class="source-note">Adapted for this demo from EduTec V2.1 (2021). Confirm the current rubric and subcriterion weighting with the supervisor before formal use.</p>
